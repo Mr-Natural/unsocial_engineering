@@ -8,7 +8,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME} — The human side of deception`,
+    default: `${SITE_NAME} — Protect yourself online`,
     template: `%s · ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,

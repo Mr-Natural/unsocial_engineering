@@ -1,50 +1,119 @@
 import Link from "next/link";
-import { ArticleCard } from "@/components/article-card";
-import { getLatestPublished } from "@/lib/queries";
-import { SITE_TAGLINE } from "@/lib/site";
+import Image from "next/image";
+
+import { getLatestPublished, type ArticleWithCategory } from "@/lib/queries";
+import { launchArtwork } from "@/lib/launch-artwork";
 
 export const dynamic = "force-dynamic";
-const pressures = [
-  ["Urgency", "No time to think."], ["Authority", "Someone who seems to know."],
-  ["Fear", "Something you cannot lose."], ["Reciprocity", "A favour with a hidden price."],
-  ["Trust", "A familiar face. A false story."],
+
+const warnings = [
+  {
+    who: "People affected by the Queensland Justice incident",
+    advice: "See which services are involved and how to get help.",
+    source: "Queensland Justice",
+    url: "https://www.justice.qld.gov.au/about-us/privacy/cyber-security-incident",
+    detail: "Updated 12 Dec 2026",
+  },
+  {
+    who: "Bank customers and air travellers",
+    advice: "Find support through your bank app or your airline’s official site.",
+    source: "Google",
+    url: "https://blog.google/innovation-and-ai/technology/safety-security/fraud-scams-advisory-december-2026/",
+    detail: "10 Dec 2026",
+  },
+  {
+    who: "Everyday Rewards members in Australia",
+    advice: "Open the Everyday Rewards app directly to check unexpected messages about your account.",
+    source: "Woolworths Group",
+    url: "https://www.woolworthsgroup.com.au/au/en/our-newsroom/media-releases/latest-news/2026/woolworths-group-cyber-incident-update.html",
+    detail: "Checked 12 Dec 2026",
+  },
 ];
 
+function Feature({ article, lead = false }: { article: ArticleWithCategory; lead?: boolean }) {
+  const art = launchArtwork(article.slug);
+  return (
+    <article className={lead ? "space-y-4" : "border-b border-line py-5 first:pt-0 last:border-0"}>
+      <Link
+        href={`/scams/${article.slug}`}
+        className={lead ? "group block" : "group flex flex-col gap-5 min-[380px]:flex-row"}
+      >
+        {art && (
+          <Image
+            src={lead ? art : `${art.slice(0, -4)}-thumb.jpg`}
+            alt=""
+            width={lead ? 1200 : 256}
+            height={lead ? 630 : 256}
+            sizes={lead ? "(min-width: 1024px) 50vw, 90vw" : "128px"}
+            className={lead ? "mb-5 aspect-[2/1] w-full rounded-md object-cover" : "size-28 shrink-0 rounded-md object-cover lg:size-32"}
+          />
+        )}
+        <div>
+          {article.category && <p className="text-xs font-semibold uppercase tracking-widest text-safe">{article.category.name}</p>}
+          <h3 className={lead ? "mt-2 text-3xl font-semibold leading-tight tracking-tight group-hover:text-safe sm:text-4xl" : "mt-2 text-xl font-semibold leading-tight tracking-tight group-hover:text-safe sm:text-2xl"}>
+            {article.title}
+          </h3>
+          {(lead || !art) && article.summary && <p className="mt-3 leading-relaxed text-muted">{article.summary}</p>}
+          {article.region && <p className="mt-3 text-xs text-muted">{article.region}</p>}
+        </div>
+      </Link>
+    </article>
+  );
+}
+
 export default async function HomePage() {
-  const articles = await getLatestPublished(6);
+  const [lead, ...stories] = await getLatestPublished(3);
   return (
     <div className="mx-auto max-w-7xl px-5 sm:px-10">
-      <section className="grid gap-12 py-16 lg:grid-cols-[1.2fr_1fr] lg:gap-20 lg:py-20" aria-labelledby="hero-title">
+      <section className="grid items-start gap-10 py-12 lg:grid-cols-[1.2fr_1fr] lg:gap-14 lg:py-14" aria-labelledby="hero-title">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[.18em] text-safe">● &nbsp; The human side of deception</p>
-          <h1 id="hero-title" className="mt-8 text-5xl leading-[1.04] tracking-[-.05em] sm:text-6xl xl:text-7xl">
-            See the pressure.<br /><span className="editorial-serif text-safe">Break the spell.</span>
+          <p className="text-xs font-semibold uppercase tracking-[.17em] text-safe">Free digital safety advice</p>
+          <h1 id="hero-title" className="mt-6 text-5xl font-semibold leading-[1.04] tracking-[-.06em] sm:text-6xl xl:text-7xl">
+            Protect yourself<br /><em className="editorial-serif font-normal text-safe">online.</em>
           </h1>
-          <p className="mt-8 max-w-xl text-lg leading-relaxed text-muted">A convincing scam starts with something human. Trust. Fear. Hope. We explain how manipulation works, and how to take back the decision.</p>
+          <p className="mt-7 max-w-lg text-lg leading-relaxed text-muted">
+            Keep your accounts safe, check the latest warnings and learn from real scams around the world.
+          </p>
           <div className="mt-8 flex flex-wrap items-center gap-6">
-            <Link href="/categories/psychology-of-deception" className="bg-safe px-6 py-4 text-sm font-semibold text-ink hover:bg-safe-strong">Start with the psychology &nbsp; ↗</Link>
-            <Link href="/about" className="text-sm underline underline-offset-8">Why this publication</Link>
+            <Link href="/safety-checklist" className="rounded-md bg-safe px-6 py-4 text-sm font-semibold text-ink hover:bg-safe-strong">
+              Safety checklist <span aria-hidden="true"> →</span>
+            </Link>
+            <Link href="/resources#act-now" className="py-2 text-sm font-semibold underline underline-offset-8 hover:text-safe">
+              I think I’ve been scammed <span aria-hidden="true"> →</span>
+            </Link>
           </div>
-          <p className="mt-10 text-xs text-muted">{SITE_TAGLINE}</p>
         </div>
-        <aside className="self-start border border-line bg-surface" aria-labelledby="pressure-title">
-          <h2 id="pressure-title" className="flex justify-between border-b border-line px-6 py-5 text-xs font-semibold uppercase tracking-wider text-safe"><span>The pressure playbook</span><span aria-hidden="true">01—05</span></h2>
-          <ol>{pressures.map(([title, text], i) => (
-            <li key={title} className="flex gap-6 border-b border-line px-6 py-5">
-              <span className="pt-2 font-mono text-xs text-muted" aria-hidden="true">0{i + 1}</span>
-              <div><h3 className="text-xl tracking-tight">{title}</h3><p className="mt-1 text-xs text-muted">{text}</p></div>
-              <span className="ml-auto self-center text-safe" aria-hidden="true">↘</span>
-            </li>
-          ))}</ol>
-          <p className="px-6 py-4 text-xs font-semibold uppercase tracking-wider text-warn">Pause. Check through another channel.</p>
+        <aside className="rounded-xl border border-line bg-surface p-5 sm:px-6" aria-labelledby="warnings-title">
+          <h2 id="warnings-title" className="text-xl font-semibold tracking-tight">Current warnings</h2>
+          <ul className="mt-4 divide-y divide-line border-t border-line">
+            {warnings.map((warning) => (
+              <li key={warning.url} className="py-4 last:pb-0">
+                <h3 className="font-semibold">{warning.who}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-muted">{warning.advice}</p>
+                <p className="mt-2 text-xs text-muted">
+                  <a href={warning.url} className="font-semibold text-safe underline-offset-4 hover:underline">
+                    {warning.source} <span aria-hidden="true">↗</span>
+                  </a>
+                  {" · "}{warning.detail}
+                </p>
+              </li>
+            ))}
+          </ul>
         </aside>
       </section>
-      <section className="border-t border-line py-12" aria-labelledby="latest-title">
-        <div className="mb-7 flex items-end justify-between gap-4">
-          <div><p className="text-xs uppercase tracking-wider text-safe">Education &amp; threat briefings</p><h2 id="latest-title" className="mt-2 text-3xl tracking-tight">The latest stories</h2></div>
-          <Link href="/scams" className="text-sm underline underline-offset-4">Read all ↗</Link>
+      <section className="border-t border-line py-8" aria-labelledby="latest-title">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+          <h2 id="latest-title" className="text-3xl font-semibold tracking-tight">Scam stories</h2>
+          <Link href="/scams" className="py-2 text-sm font-semibold text-safe hover:underline">All stories <span aria-hidden="true">→</span></Link>
         </div>
-        {articles.length ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{articles.map(article => <ArticleCard key={article.id} article={article} />)}</div> : <p className="border border-line p-8 text-muted">Our first reviewed stories will appear here when they are published.</p>}
+        {lead ? (
+          <div className="grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-12">
+            <Feature article={lead} lead />
+            {stories.length > 0 && <div>{stories.map(article => <Feature key={article.id} article={article} />)}</div>}
+          </div>
+        ) : (
+          <p className="text-muted">Published stories will appear here.</p>
+        )}
       </section>
     </div>
   );
