@@ -1,6 +1,21 @@
 @import "tailwindcss";
 
-/* Editorial preview palette, with system fonts and no remote build-time fetch. */
+@font-face {
+  font-family: "DM Sans";
+  src: url("./fonts/dm-sans.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Source Serif 4";
+  src: url("./fonts/source-serif-4-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 200 900;
+  font-display: swap;
+}
+
 @theme {
   --color-ink: #0b1418;
   --color-surface: #122126;
@@ -10,10 +25,10 @@
   --color-muted: #b3c4bd;
   --color-warn: #e3c18f;
   --color-warn-strong: #f3d8b0;
-  --color-safe: #b6e7c6;
+  --color-safe: #97ebc5;
   --color-safe-strong: #d6f7df;
 
-  --font-sans: Arial, Helvetica, sans-serif;
+  --font-sans: "DM Sans", Arial, Helvetica, sans-serif;
   --font-mono: Consolas, "Courier New", monospace;
 }
 
@@ -24,7 +39,7 @@
 :focus-visible { outline: 2px solid var(--color-safe); outline-offset: 5px; }
 .skip-link { position: absolute; left: 1rem; top: -5rem; z-index: 100; background: var(--color-safe); color: var(--color-ink); padding: .8rem 1rem; }
 .skip-link:focus { top: 1rem; }
-.editorial-serif { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+.editorial-serif { font-family: "Source Serif 4", Georgia, "Times New Roman", serif; font-style: italic; }
 
 body {
   background-color: var(--color-ink);
